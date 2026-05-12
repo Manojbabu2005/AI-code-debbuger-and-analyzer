@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-powered Code Reviewer & Debugger — Analyze, debug, optimize, and convert code with AI assistance">
+    <title>AI Code Reviewer & Debugger</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/codemirror.min.js" defer></script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+</head>
+<body>
+
+<!-- ─── Header ────────────────────────────────────────────────── -->
+<header class="header" id="main-header">
+    <div class="logo">
+        <div class="logo-icon">⚡</div>
+        <span>CodeSense AI</span>
+    </div>
+    <div class="header-actions">
+        <span class="status-badge offline" id="ai-status">● AI Offline</span>
+        <button class="api-key-btn" id="api-key-btn" onclick="showApiKeyModal()">🔑 Set API Key</button>
+    </div>
+</header>
+
+<!-- ─── Navigation Tabs ───────────────────────────────────────── -->
+<nav class="nav-tabs" id="nav-tabs">
+    <button class="nav-tab active" data-tab="analyze" onclick="switchTab('analyze')">
+        <span class="tab-icon">🔍</span>Analysis
+    </button>
+    <button class="nav-tab" data-tab="chat" onclick="switchTab('chat')">
+        <span class="tab-icon">💬</span>AI Chat
+    </button>
+    <button class="nav-tab" data-tab="converter" onclick="switchTab('converter')">
+        <span class="tab-icon">🔄</span>Converter
+    </button>
+    <button class="nav-tab" data-tab="explain" onclick="switchTab('explain')">
+        <span class="tab-icon">📖</span>Explain
+    </button>
+    <button class="nav-tab" data-tab="debug" onclick="switchTab('debug')">
+        <span class="tab-icon">🐛</span>Debug
+    </button>
+    <button class="nav-tab" data-tab="testcases" onclick="switchTab('testcases')">
+        <span class="tab-icon">🧪</span>Tests
+    </button>
+    <button class="nav-tab" data-tab="interview" onclick="switchTab('interview')">
+        <span class="tab-icon">🎓</span>Interview
+    </button>
+    <button class="nav-tab" data-tab="plagiarism" onclick="switchTab('plagiarism')">
+        <span class="tab-icon">🔎</span>Plagiarism
+    </button>
+    <button class="nav-tab" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <span class="tab-icon">📊</span>Dashboard
+    </button>
+</nav>
+
+<!-- ─── Main Layout ───────────────────────────────────────────── -->
+<main class="main-container" id="main-container">
+
+    <!-- ─── Editor Panel ──────────────────────────────────────── -->
+    <section class="editor-panel" id="editor-panel">
+        <div class="editor-toolbar">
+            <div style="display:flex;gap:8px;align-items:center;">
+                <select class="lang-selector" id="lang-selector" onchange="updateLanguage()">
+                    <option value="python">Python</option>
+                    <option value="java">Java</option>
+                    <option value="cpp">C++</option>
+                </select>
+                <button class="toolbar-btn" onclick="formatCode()">✨ Format</button>
+                <button class="toolbar-btn" onclick="clearEditor()">🗑 Clear</button>
+            </div>
+            <button class="toolbar-btn analyze-btn" id="analyze-btn" onclick="runAnalysis()">
+                ▶ Analyze Code
+            </button>
+        </div>
+        <div class="editor-wrapper" id="editor-wrapper">
+            <textarea id="code-editor" spellcheck="false" placeholder="// Paste your code here...
+// Supports Python, Java, and C++
+// Press Ctrl+Enter to analyze
+
+def example():
+    for i in range(10)
+        print(i)
+"></textarea>
+        </div>
+    </section>
+
+    <!-- ─── Results Panel ─────────────────────────────────────── -->
+    <section class="results-panel" id="results-panel">
+        <div class="results-content" id="results-content">
+
+            <!-- Analysis Panel -->
+            <div class="feature-panel active" id="panel-analyze">
+                <div class="empty-state" id="analyze-empty">
+                    <div class="icon">🔍</div>
+                    <h3>Ready to Analyze</h3>
+                    <p>Paste your code in the editor and click "Analyze Code" to get AI-powered insights.</p>
+                </div>
+                <div id="analyze-results" style="display:none"></div>
+            </div>
+
+            <!-- Chat Panel -->
+            <div class="feature-panel" id="panel-chat">
+                <div class="chat-container">
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="chat-msg ai">
+                            👋 Hi! I'm your AI coding assistant. Ask me anything about your code — debugging, optimization, or explanations.
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" class="chat-input" id="chat-input" placeholder="Ask about your code..." onkeydown="if(event.key==='Enter')sendChat()">
+                        <button class="chat-send-btn" onclick="sendChat()">Send</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Converter Panel -->
+            <div class="feature-panel" id="panel-converter">
+                <div class="converter-header">
+                    <select id="source-lang">
+                        <option value="python">Python</option>
+                        <option value="java">Java</option>
+                        <option value="cpp">C++</option>
+                    </select>
+                    <span class="arrow">→</span>
+                    <select id="target-lang">
+                        <option value="java">Java</option>
+                        <option value="python">Python</option>
+                        <option value="cpp">C++</option>
+                    </select>
+                    <button class="convert-btn" onclick="convertCode()">🔄 Convert</button>
+                </div>
+                <div id="converter-results">
+                    <div class="empty-state">
+                        <div class="icon">🔄</div>
+                        <h3>Language Converter</h3>
+                        <p>Select source and target languages, then click Convert to transform your code.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Explain Panel -->
+            <div class="feature-panel" id="panel-explain">
+                <div class="empty-state" id="explain-empty">
+                    <div class="icon">📖</div>
+                    <h3>Code Explanation</h3>
+                    <p>Click below to get a human-readable explanation of your code.</p>
+                    <button class="toolbar-btn" style="margin-top:12px" onclick="explainCode()">📖 Explain My Code</button>
+                </div>
+                <div id="explain-results" style="display:none"></div>
+            </div>
+
+            <!-- Debug Panel -->
+            <div class="feature-panel" id="panel-debug">
+                <div class="empty-state" id="debug-empty">
+                    <div class="icon">🐛</div>
+                    <h3>Step-by-Step Debugger</h3>
+                    <p>Trace through your code line by line with variable tracking.</p>
+                    <button class="toolbar-btn" style="margin-top:12px" onclick="debugCode()">🐛 Start Debug</button>
+                </div>
+                <div id="debug-results" style="display:none"></div>
+            </div>
+
+            <!-- Test Cases Panel -->
+            <div class="feature-panel" id="panel-testcases">
+                <div class="empty-state" id="testcases-empty">
+                    <div class="icon">🧪</div>
+                    <h3>Test Case Generator</h3>
+                    <p>Automatically generate test cases including edge cases and boundary conditions.</p>
+                    <button class="toolbar-btn" style="margin-top:12px" onclick="generateTests()">🧪 Generate Tests</button>
+                </div>
+                <div id="testcases-results" style="display:none"></div>
+            </div>
+
+            <!-- Interview Panel -->
+            <div class="feature-panel" id="panel-interview">
+                <div class="empty-state" id="interview-empty">
+                    <div class="icon">🎓</div>
+                    <h3>Interview Mode</h3>
+                    <p>Get interview-style questions about your code to test understanding.</p>
+                    <button class="toolbar-btn" style="margin-top:12px" onclick="interviewMode()">🎓 Start Interview</button>
+                </div>
+                <div id="interview-results" style="display:none"></div>
+            </div>
+
+            <!-- Plagiarism Panel -->
+            <div class="feature-panel" id="panel-plagiarism">
+                <div class="empty-state" id="plagiarism-empty">
+                    <div class="icon">🔎</div>
+                    <h3>Plagiarism Checker</h3>
+                    <p>Analyze your code for originality and similarity with common solutions.</p>
+                    <button class="toolbar-btn" style="margin-top:12px" onclick="checkPlagiarism()">🔎 Check Originality</button>
+                </div>
+                <div id="plagiarism-results" style="display:none"></div>
+            </div>
+
+            <!-- Dashboard Panel -->
+            <div class="feature-panel" id="panel-dashboard">
+                <h3 style="margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+                    📊 Your Progress Dashboard
+                </h3>
+                <div class="summary-stats" id="dash-stats">
+                    <div class="stat-card">
+                        <div class="stat-value suggestions" id="dash-analyses">0</div>
+                        <div class="stat-label">Analyses Run</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value errors" id="dash-errors">0</div>
+                        <div class="stat-label">Errors Found</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value warnings" id="dash-fixes">0</div>
+                        <div class="stat-label">Fixes Applied</div>
+                    </div>
+                </div>
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h4>📈 Analysis History</h4>
+                        <canvas id="chart-history"></canvas>
+                    </div>
+                    <div class="dashboard-card">
+                        <h4>🎯 Quality Scores</h4>
+                        <canvas id="chart-quality"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+</main>
+
+<!-- ─── API Key Modal ─────────────────────────────────────────── -->
+<div class="modal-overlay hidden" id="api-modal">
+    <div class="modal">
+        <h3>🔑 Set Gemini API Key</h3>
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">
+            Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--accent-cyan)">aistudio.google.com</a>
+        </p>
+        <input type="password" id="api-key-input" placeholder="Enter your Gemini API key...">
+        <div class="modal-actions">
+            <button class="cancel-btn" onclick="hideApiKeyModal()">Cancel</button>
+            <button class="save-btn" onclick="saveApiKey()">Save Key</button>
+        </div>
+    </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
